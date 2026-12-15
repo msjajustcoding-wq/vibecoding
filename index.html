@@ -4,14 +4,168 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>중앙고등학교 바이브코딩 시작! - 개인 진학 포트폴리오</title>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --card: #ffffff;
+      --accent: #4f46e5;
+      --text: #0f172a;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Pretendard", "Noto Sans KR", sans-serif;
+      color: var(--text);
+      background: var(--background);
+      line-height: 1.6;
+    }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--card);
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .nav-inner {
+      max-width: 1100px;
+      min-height: 72px;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .logo {
+      color: var(--text);
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .nav-menu {
+      display: flex;
+      gap: 24px;
+    }
+
+    .nav-menu a {
+      color: #475569;
+      font-size: 0.95rem;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .hero {
+      max-width: 1100px;
+      margin: 32px auto;
+      padding: 96px 24px;
+      border-radius: 24px;
+      text-align: center;
+    }
+
+    .hero {
+      background: linear-gradient(120deg, #f3e8ff, #e0f2fe);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      color: var(--accent);
+      background: rgba(255, 255, 255, 0.75);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .hero h1 {
+      margin: 20px 0 12px;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      line-height: 1.2;
+    }
+
+    .hero p {
+      margin: 0;
+      color: #475569;
+      font-size: 1.1rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 32px;
+    }
+
+    .button {
+      display: inline-block;
+      padding: 12px 22px;
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      color: var(--card);
+      background: var(--accent);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .button { transition: transform 0.2s ease; }
+
+    .button:hover {
+      transform: translateY(-3px);
+    }
+
+    .button-secondary {
+      color: var(--accent);
+      background: var(--card);
+    }
+
+    @media (max-width: 720px) {
+      .nav-inner {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 16px 20px;
+      }
+
+      .nav-menu {
+        width: 100%;
+        gap: 18px;
+        overflow-x: auto;
+      }
+
+      .hero {
+        margin: 20px 16px;
+        padding: 72px 20px;
+      }
+    }
+  </style>
 </head>
 <body>
-  <header>
-    <h1>중앙고등학교 바이브코딩 시작!</h1>
+  <header class="site-header">
+    <nav class="nav-inner" aria-label="주요 메뉴">
+      <a class="logo" href="#intro">중앙고 포트폴리오</a>
+      <div class="nav-menu">
+        <a href="#intro">소개</a>
+        <a href="#projects">프로젝트</a>
+        <a href="#roadmap">진로로드맵</a>
+        <a href="#reading">독서탐구</a>
+        <a href="#activities">활동기록</a>
+      </div>
+    </nav>
   </header>
   <main>
+    <section class="hero" id="intro">
+      <span class="badge">중앙고등학교 바이브코딩 시작!</span>
+      <h1>[심준혁]의 진로·탐구 포트폴리오</h1>
+      <p>데이터와 코딩으로 사회 문제를 해결하는 예비 공학도</p>
+      <div class="hero-actions">
+        <a class="button" href="#projects">프로젝트 보기</a>
+        <a class="button button-secondary" href="#about">자기소개 요약</a>
+      </div>
+    </section>
   </main>
-  <footer>
-  </footer>
 </body>
 </html>
