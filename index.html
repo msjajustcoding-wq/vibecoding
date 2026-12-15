@@ -21,6 +21,9 @@
       line-height: 1.6;
     }
 
+    html { scroll-behavior: smooth; }
+    [id] { scroll-margin-top: 96px; }
+
     .site-header {
       position: sticky;
       top: 0;
@@ -65,9 +68,6 @@
       padding: 96px 24px;
       border-radius: 24px;
       text-align: center;
-    }
-
-    .hero {
       background: linear-gradient(120deg, #f3e8ff, #e0f2fe);
     }
 
@@ -110,9 +110,8 @@
       background: var(--accent);
       font-weight: 600;
       text-decoration: none;
+      transition: transform 0.2s ease;
     }
-
-    .button { transition: transform 0.2s ease; }
 
     .button:hover {
       transform: translateY(-3px);
@@ -121,6 +120,99 @@
     .button-secondary {
       color: var(--accent);
       background: var(--card);
+    }
+
+    .about-section,
+    .stats-grid {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .about-card,
+    .stat-card {
+      padding: 28px;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      background: var(--card);
+    }
+
+    .about-card h2,
+    .about-card h3,
+    .stat-card h3 {
+      margin-top: 0;
+    }
+
+    .about-card p {
+      margin-bottom: 0;
+      color: #475569;
+    }
+
+    .summary-list {
+      display: grid;
+      gap: 12px;
+      margin: 0;
+    }
+
+    .summary-list div {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      gap: 12px;
+    }
+
+    .summary-list dt {
+      font-weight: 700;
+    }
+
+    .summary-list dd {
+      margin: 0;
+      color: #475569;
+    }
+
+    .keyword-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 20px;
+    }
+
+    .keyword {
+      padding: 5px 12px;
+      border-radius: 999px;
+      color: var(--accent);
+      background: #eef2ff;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      padding-top: 0;
+    }
+
+    .stat-card {
+      text-align: center;
+    }
+
+    .stat-card h3 {
+      margin-bottom: 8px;
+      color: #475569;
+      font-size: 1rem;
+    }
+
+    .stat-card p {
+      margin: 0;
+      color: var(--accent);
+      font-size: 1.8rem;
+      font-weight: 700;
     }
 
     @media (max-width: 720px) {
@@ -139,6 +231,16 @@
       .hero {
         margin: 20px 16px;
         padding: 72px 20px;
+      }
+
+      .about-grid,
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .about-section,
+      .stats-grid {
+        padding: 16px;
       }
     }
   </style>
@@ -165,6 +267,41 @@
         <a class="button" href="#projects">프로젝트 보기</a>
         <a class="button button-secondary" href="#about">자기소개 요약</a>
       </div>
+    </section>
+    <section class="about-section" id="about" aria-labelledby="about-title">
+      <div class="about-grid">
+        <article class="about-card">
+          <h2 id="about-title">나의 진로 비전 &amp; 지원 동기</h2>
+          <p>데이터와 코딩으로 사회 문제의 원인을 분석하고, 더 나은 해결책을 만드는 공학도로 성장하고 싶습니다. 중앙고등학교에서 다양한 탐구와 협업 프로젝트를 경험하며 아이디어를 실제 결과물로 구현하는 역량을 키우겠습니다.</p>
+        </article>
+        <article class="about-card">
+          <h3>나의 관심 분야</h3>
+          <dl class="summary-list">
+            <div><dt>희망 계열</dt><dd>공학 계열</dd></div>
+            <div><dt>핵심 관심사</dt><dd>데이터 기반 사회 문제 해결</dd></div>
+            <div><dt>대표 기술</dt><dd>Python · 데이터 분석</dd></div>
+          </dl>
+          <div class="keyword-list" aria-label="핵심 키워드">
+            <span class="keyword">#문제해결</span>
+            <span class="keyword">#데이터분석</span>
+            <span class="keyword">#협업</span>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section class="stats-grid" aria-label="포트폴리오 활동 요약">
+      <article class="stat-card">
+        <h3>수행 프로젝트</h3>
+        <p>4건</p>
+      </article>
+      <article class="stat-card">
+        <h3>심화 탐구 보고서</h3>
+        <p>6편</p>
+      </article>
+      <article class="stat-card">
+        <h3>진로 연계 독서</h3>
+        <p>12권</p>
+      </article>
     </section>
   </main>
 </body>
