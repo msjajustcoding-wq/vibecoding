@@ -10,6 +10,23 @@
       --card: #ffffff;
       --accent: #4f46e5;
       --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --soft-surface: #eef2ff;
+      --hero-gradient: linear-gradient(120deg, #f3e8ff, #e0f2fe);
+      --button-text: #ffffff;
+    }
+
+    body.dark {
+      --background: #0f172a;
+      --card: #1e293b;
+      --accent: #a5b4fc;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --border: #334155;
+      --soft-surface: #312e81;
+      --hero-gradient: linear-gradient(120deg, #312e81, #164e63);
+      --button-text: #1e293b;
     }
 
     body {
@@ -22,14 +39,14 @@
     }
 
     html { scroll-behavior: smooth; }
-    [id] { scroll-margin-top: 96px; }
+    [id] { scroll-margin-top: 140px; }
 
     .site-header {
       position: sticky;
       top: 0;
       z-index: 10;
       background: var(--card);
-      border-bottom: 1px solid #e2e8f0;
+      border-bottom: 1px solid var(--border);
     }
 
     .nav-inner {
@@ -50,16 +67,49 @@
       white-space: nowrap;
     }
 
+    #menu-toggle {
+      display: none;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      background: var(--card);
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
     .nav-menu {
       display: flex;
       gap: 24px;
     }
 
     .nav-menu a {
-      color: #475569;
+      color: var(--muted);
       font-size: 0.95rem;
       text-decoration: none;
       white-space: nowrap;
+    }
+
+    .nav-menu a.active,
+    .nav-menu a:hover {
+      color: var(--accent);
+    }
+
+    .theme-toggle {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      background: var(--card);
+      font: inherit;
+      white-space: nowrap;
+      cursor: pointer;
     }
 
     .hero {
@@ -68,7 +118,7 @@
       padding: 96px 24px;
       border-radius: 24px;
       text-align: center;
-      background: linear-gradient(120deg, #f3e8ff, #e0f2fe);
+      background: var(--hero-gradient);
     }
 
     .badge {
@@ -89,7 +139,7 @@
 
     .hero p {
       margin: 0;
-      color: #475569;
+      color: var(--muted);
       font-size: 1.1rem;
     }
 
@@ -106,7 +156,7 @@
       padding: 12px 22px;
       border: 1px solid var(--accent);
       border-radius: 10px;
-      color: var(--card);
+      color: var(--button-text);
       background: var(--accent);
       font-weight: 600;
       text-decoration: none;
@@ -123,7 +173,9 @@
     }
 
     .about-section,
-    .stats-grid {
+    .stats-grid,
+    .subjects-section,
+    .content-section {
       max-width: 1100px;
       margin: 0 auto;
       padding: 24px;
@@ -138,9 +190,18 @@
     .about-card,
     .stat-card {
       padding: 28px;
-      border: 1px solid #e2e8f0;
+      border: 1px solid var(--border);
       border-radius: 16px;
       background: var(--card);
+    }
+
+    .card {
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
     }
 
     .about-card h2,
@@ -151,7 +212,7 @@
 
     .about-card p {
       margin-bottom: 0;
-      color: #475569;
+      color: var(--muted);
     }
 
     .summary-list {
@@ -172,7 +233,7 @@
 
     .summary-list dd {
       margin: 0;
-      color: #475569;
+      color: var(--muted);
     }
 
     .keyword-list {
@@ -186,7 +247,7 @@
       padding: 5px 12px;
       border-radius: 999px;
       color: var(--accent);
-      background: #eef2ff;
+      background: var(--soft-surface);
       font-size: 0.9rem;
       font-weight: 600;
     }
@@ -204,7 +265,7 @@
 
     .stat-card h3 {
       margin-bottom: 8px;
-      color: #475569;
+      color: var(--muted);
       font-size: 1rem;
     }
 
@@ -215,18 +276,332 @@
       font-weight: 700;
     }
 
-    @media (max-width: 720px) {
+    .subjects-section {
+      padding-top: 24px;
+    }
+
+    .subjects-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .subject-card {
+      padding: 24px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--card);
+    }
+
+    .subject-card h3 {
+      margin: 0;
+    }
+
+    .subject-card p {
+      margin: 8px 0 0;
+      color: var(--muted);
+    }
+
+    .section-heading {
+      margin: 0 0 20px;
+      font-size: 1.8rem;
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .filter-button {
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      color: var(--muted);
+      background: var(--card);
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .filter-button.active {
+      border-color: var(--accent);
+      color: var(--button-text);
+      background: var(--accent);
+    }
+
+    .project-grid,
+    .reading-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .project-card,
+    .reading-card {
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--card);
+    }
+
+    .project-banner {
+      display: grid;
+      min-height: 120px;
+      place-items: center;
+      font-size: 3rem;
+    }
+
+    .banner-code { background: linear-gradient(135deg, #c4b5fd, #818cf8); }
+    .banner-meal { background: linear-gradient(135deg, #bbf7d0, #6ee7b7); }
+    .banner-science { background: linear-gradient(135deg, #bae6fd, #67e8f9); }
+    .banner-club { background: linear-gradient(135deg, #fde68a, #fca5a5); }
+
+    .project-content,
+    .reading-content {
+      padding: 20px;
+    }
+
+    .category-badge,
+    .tool-tag {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      color: var(--accent);
+      background: var(--soft-surface);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .project-card h3,
+    .reading-card h3 {
+      margin: 12px 0 6px;
+    }
+
+    .project-card p,
+    .reading-card p,
+    .timeline-item p {
+      color: var(--muted);
+    }
+
+    .tool-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 14px 0;
+    }
+
+    .details-button,
+    .copy-button {
+      padding: 8px 14px;
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      color: var(--accent);
+      background: transparent;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .timeline {
+      position: relative;
+      display: grid;
+      gap: 24px;
+      padding-left: 32px;
+    }
+
+    .timeline::before {
+      position: absolute;
+      top: 8px;
+      bottom: 8px;
+      left: 9px;
+      width: 2px;
+      background: var(--border);
+      content: "";
+    }
+
+    .timeline-item {
+      position: relative;
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--card);
+    }
+
+    .timeline-item::before {
+      position: absolute;
+      top: 25px;
+      left: -31px;
+      width: 14px;
+      height: 14px;
+      border: 3px solid var(--background);
+      border-radius: 50%;
+      background: var(--accent);
+      content: "";
+    }
+
+    .timeline-item h3,
+    .timeline-item p {
+      margin: 0;
+    }
+
+    .timeline-item p { margin-top: 6px; }
+
+    .reading-card blockquote {
+      margin: 16px 0;
+      padding-left: 14px;
+      border-left: 3px solid var(--accent);
+      color: var(--muted);
+    }
+
+    .reading-card .connection {
+      margin-bottom: 0;
+    }
+
+    .table-search {
+      width: 100%;
+      box-sizing: border-box;
+      margin-bottom: 14px;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      background: var(--card);
+      font: inherit;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--card);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th,
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--text);
+      background: var(--soft-surface);
+    }
+
+    tr:last-child td { border-bottom: 0; }
+
+    .activity-example {
+      margin-top: 24px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--card);
+    }
+
+    .activity-example p { margin: 8px 0; }
+
+    .site-footer {
+      margin-top: 32px;
+      padding: 28px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--card);
+      text-align: center;
+    }
+
+    .site-footer p { margin: 0 0 12px; }
+
+    .back-to-top {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 20;
+      display: none;
+      padding: 10px 14px;
+      border: 0;
+      border-radius: 999px;
+      color: var(--button-text);
+      background: var(--accent);
+      cursor: pointer;
+    }
+
+    .back-to-top.visible { display: block; }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      z-index: 40;
+      padding: 10px 18px;
+      border-radius: 999px;
+      color: #fff;
+      background: #0f172a;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 10px);
+      transition: opacity 0.2s, transform 0.2s;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    dialog {
+      width: min(560px, calc(100% - 40px));
+      max-height: 80vh;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      color: var(--text);
+      background: var(--card);
+    }
+
+    dialog::backdrop { background: rgba(15, 23, 42, 0.72); }
+    dialog h2 { margin-top: 0; }
+    dialog h3 { margin-bottom: 4px; }
+    dialog p { color: var(--muted); }
+
+    @media print {
+      .site-header, .filter-bar, .back-to-top, #menu-toggle, .theme-toggle,
+      .details-button, .copy-button, .toast { display: none !important; }
+      body, body * { color: #000 !important; background: #fff !important; box-shadow: none !important; }
+      .card, .about-card, .stat-card, .subject-card, .timeline-item,
+      .reading-card, .table-wrap { border: 1px solid #444; box-shadow: none; }
+      .category-badge, .tool-tag { color: #000; background: #fff; }
+      main { max-width: none; }
+      .project-card[hidden] { display: block !important; }
+      dialog { display: none; }
+    }
+
+    @media (max-width: 768px) {
       .nav-inner {
-        align-items: flex-start;
-        flex-direction: column;
-        padding: 16px 20px;
+        position: relative;
+        min-height: 64px;
+        padding: 0 16px;
       }
 
-      .nav-menu {
-        width: 100%;
-        gap: 18px;
-        overflow-x: auto;
+      .nav-controls {
+        position: absolute;
+        top: 100%;
+        right: 0;
+        left: 0;
+        display: none;
+        flex-direction: column;
+        align-items: stretch;
+        padding: 16px;
+        border-bottom: 1px solid var(--border);
+        background: var(--card);
       }
+
+      .nav-controls.open { display: flex; }
+      #menu-toggle { display: block; margin-left: auto; }
+      .nav-menu { flex-direction: column; gap: 12px; }
 
       .hero {
         margin: 20px 16px;
@@ -234,12 +609,17 @@
       }
 
       .about-grid,
-      .stats-grid {
+      .stats-grid,
+      .subjects-grid,
+      .project-grid,
+      .reading-grid {
         grid-template-columns: 1fr;
       }
 
       .about-section,
-      .stats-grid {
+      .stats-grid,
+      .subjects-section,
+      .content-section {
         padding: 16px;
       }
     }
@@ -249,12 +629,17 @@
   <header class="site-header">
     <nav class="nav-inner" aria-label="주요 메뉴">
       <a class="logo" href="#intro">중앙고 포트폴리오</a>
-      <div class="nav-menu">
-        <a href="#intro">소개</a>
-        <a href="#projects">프로젝트</a>
-        <a href="#roadmap">진로로드맵</a>
-        <a href="#reading">독서탐구</a>
-        <a href="#activities">활동기록</a>
+      <button id="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-controls" aria-label="메뉴 열기">☰</button>
+      <div class="nav-controls" id="nav-controls">
+        <div class="nav-menu">
+          <a href="#intro">소개</a>
+          <a href="#projects">프로젝트</a>
+          <a href="#roadmap">진로로드맵</a>
+          <a href="#reading">독서탐구</a>
+          <a href="#activities">활동기록</a>
+          <a href="#subjects">교과 세특</a>
+        </div>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false">[🌙 다크모드]</button>
       </div>
     </nav>
   </header>
@@ -262,7 +647,7 @@
     <section class="hero" id="intro">
       <span class="badge">중앙고등학교 바이브코딩 시작!</span>
       <h1>[심준혁]의 진로·탐구 포트폴리오</h1>
-      <p>데이터와 코딩으로 사회 문제를 해결하는 예비 공학도</p>
+      <p>소프트웨어로 사회 문제를 해결하는 예비 개발자</p>
       <div class="hero-actions">
         <a class="button" href="#projects">프로젝트 보기</a>
         <a class="button button-secondary" href="#about">자기소개 요약</a>
@@ -272,14 +657,16 @@
       <div class="about-grid">
         <article class="about-card">
           <h2 id="about-title">나의 진로 비전 &amp; 지원 동기</h2>
-          <p>데이터와 코딩으로 사회 문제의 원인을 분석하고, 더 나은 해결책을 만드는 공학도로 성장하고 싶습니다. 중앙고등학교에서 다양한 탐구와 협업 프로젝트를 경험하며 아이디어를 실제 결과물로 구현하는 역량을 키우겠습니다.</p>
+          <p>소프트웨어학과 진학을 목표로, 코드로 일상의 문제를 해결하는 개발자로 성장하고 싶습니다.</p>
+          <p>문제 해결과 데이터 분석을 관심 키워드로 삼아, 데이터를 읽고 유용한 서비스를 설계하겠습니다.</p>
+          <p>학교의 탐구와 협업 경험을 바탕으로 책임감 있는 소프트웨어를 만들어 사회에 기여하겠습니다.</p>
         </article>
         <article class="about-card">
           <h3>나의 관심 분야</h3>
           <dl class="summary-list">
-            <div><dt>희망 계열</dt><dd>공학 계열</dd></div>
-            <div><dt>핵심 관심사</dt><dd>데이터 기반 사회 문제 해결</dd></div>
-            <div><dt>대표 기술</dt><dd>Python · 데이터 분석</dd></div>
+            <div><dt>희망 전공</dt><dd>소프트웨어학과</dd></div>
+            <div><dt>핵심 관심사</dt><dd>문제 해결 · 데이터 분석</dd></div>
+            <div><dt>대표 기술</dt><dd>Python · HTML · JavaScript</dd></div>
           </dl>
           <div class="keyword-list" aria-label="핵심 키워드">
             <span class="keyword">#문제해결</span>
@@ -303,6 +690,238 @@
         <p>12권</p>
       </article>
     </section>
+    <section class="subjects-section" id="subjects" aria-labelledby="subjects-title">
+      <h2 id="subjects-title">교과 세특 연계 역량</h2>
+      <div class="subjects-grid">
+        <article class="subject-card">
+          <h3>정보·프로그래밍</h3>
+          <p>코드로 문제를 나누고 해결하는 역량</p>
+        </article>
+        <article class="subject-card">
+          <h3>확률과 통계</h3>
+          <p>데이터를 해석하고 근거를 찾는 역량</p>
+        </article>
+        <article class="subject-card">
+          <h3>과학 탐구 실험</h3>
+          <p>가설을 세우고 실험으로 검증하는 역량</p>
+        </article>
+      </div>
+    </section>
+    <section class="content-section" id="projects" aria-labelledby="projects-title">
+      <h2 class="section-heading" id="projects-title">대표 탐구 &amp; 바이브코딩 프로젝트</h2>
+      <div class="filter-bar" role="group" aria-label="프로젝트 카테고리 필터">
+        <button class="filter-button active" type="button" data-filter="all" aria-pressed="true">전체</button>
+        <button class="filter-button" type="button" data-filter="web" aria-pressed="false">웹·코딩</button>
+        <button class="filter-button" type="button" data-filter="subject" aria-pressed="false">교과탐구</button>
+        <button class="filter-button" type="button" data-filter="club" aria-pressed="false">동아리</button>
+      </div>
+      <div class="project-grid">
+        <article class="project-card card" data-category="web">
+          <div class="project-banner banner-code" aria-hidden="true">💻</div>
+          <div class="project-content">
+            <span class="category-badge">웹·코딩</span>
+            <h3>나의 진학 포트폴리오</h3>
+            <p>관심 분야와 탐구 활동을 한눈에 보여주는 웹페이지를 만들었습니다.</p>
+            <div class="tool-list"><span class="tool-tag">HTML</span><span class="tool-tag">CSS</span><span class="tool-tag">JavaScript</span></div>
+            <button class="details-button" type="button" data-title="나의 진학 포트폴리오" data-motivation="관심 분야와 활동 기록을 보기 쉽게 정리하고 싶었습니다." data-process="페이지 구조를 설계하고 반응형 카드, 메뉴, 테마 전환 기능을 구현했습니다." data-reflection="사용자 관점에서 정보를 구조화하고 작은 기능을 끝까지 연결하는 경험을 했습니다.">자세히 보기</button>
+          </div>
+        </article>
+        <article class="project-card card" data-category="subject">
+          <div class="project-banner banner-meal" aria-hidden="true">🍽️</div>
+          <div class="project-content">
+            <span class="category-badge">교과탐구</span>
+            <h3>급식 잔반 데이터 탐구</h3>
+            <p>급식 잔반 기록을 정리해 줄일 수 있는 방법을 탐색합니다.</p>
+            <div class="tool-list"><span class="tool-tag">스프레드시트</span><span class="tool-tag">데이터 분석</span><span class="tool-tag">차트</span></div>
+            <button class="details-button" type="button" data-title="급식 잔반 데이터 탐구" data-motivation="학교에서 실천할 수 있는 환경 보호 방법을 찾고자 했습니다." data-process="날짜별 잔반 기록을 모아 항목별로 분류하고 변화 양상을 비교하는 방식으로 탐구합니다." data-reflection="자료를 일정한 기준으로 모아야 의미 있는 비교와 제안이 가능하다는 점을 배웠습니다.">자세히 보기</button>
+          </div>
+        </article>
+        <article class="project-card card" data-category="subject">
+          <div class="project-banner banner-science" aria-hidden="true">🧪</div>
+          <div class="project-content">
+            <span class="category-badge">교과탐구</span>
+            <h3>생활 속 센서 실험 기록</h3>
+            <p>간단한 센서 측정값을 기록해 조건에 따른 변화를 살펴봅니다.</p>
+            <div class="tool-list"><span class="tool-tag">Python</span><span class="tool-tag">센서</span><span class="tool-tag">그래프</span></div>
+            <button class="details-button" type="button" data-title="생활 속 센서 실험 기록" data-motivation="주변 현상을 측정 가능한 데이터로 살펴보고 싶었습니다." data-process="측정 조건을 정하고 반복 기록을 모아 표와 그래프로 비교하는 탐구를 구성했습니다." data-reflection="반복 측정과 변인 통제가 결과를 해석하는 데 중요하다는 점을 배웠습니다.">자세히 보기</button>
+          </div>
+        </article>
+        <article class="project-card card" data-category="club">
+          <div class="project-banner banner-club" aria-hidden="true">🤝</div>
+          <div class="project-content">
+            <span class="category-badge">동아리</span>
+            <h3>생성형 AI 아이디어 실험</h3>
+            <p>Ollama를 활용해 질문 설계에 따른 답변 차이를 비교합니다.</p>
+            <div class="tool-list"><span class="tool-tag">Ollama</span><span class="tool-tag">프롬프트</span><span class="tool-tag">기록</span></div>
+            <button class="details-button" type="button" data-title="생성형 AI 아이디어 실험" data-motivation="생성형 AI의 답변이 질문 방식에 따라 달라지는지 알아보고 싶었습니다." data-process="같은 주제에 여러 질문을 만들고 응답의 정확성과 유용성을 기준에 따라 비교합니다." data-reflection="AI 답변을 그대로 받아들이기보다 근거를 확인하고 비판적으로 평가해야 함을 배웠습니다.">자세히 보기</button>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section class="content-section" id="roadmap" aria-labelledby="roadmap-title">
+      <h2 class="section-heading" id="roadmap-title">고교 3년 진로 성장 로드맵</h2>
+      <div class="timeline">
+        <article class="timeline-item card">
+          <h3>1학년 · 기초 탐색</h3>
+          <p>프로그래밍 기초를 익히고 다양한 분야를 경험하며 관심 주제를 찾습니다.</p>
+        </article>
+        <article class="timeline-item card">
+          <h3>2학년 · 심화 탐구</h3>
+          <p>소프트웨어와 데이터 주제를 정해 탐구를 진행하고 결과를 기록합니다.</p>
+        </article>
+        <article class="timeline-item card">
+          <h3>3학년 · 전공 연결</h3>
+          <p>탐구 경험을 전공 관심과 연결하고 진학 포트폴리오로 정리합니다.</p>
+        </article>
+      </div>
+    </section>
+    <section class="content-section" id="reading" aria-labelledby="reading-title">
+      <h2 class="section-heading" id="reading-title">진로 연계 독서 탐구 기록</h2>
+      <div class="reading-grid">
+        <article class="reading-card card">
+          <div class="reading-content">
+            <h3>팩트풀니스</h3>
+            <p>저자: 한스 로슬링 · 올라 로슬링 · 안나 로슬링 뢴룬드</p>
+            <blockquote>“[독서 후 원문에서 핵심 문장을 직접 인용해 입력]”</blockquote>
+            <p class="connection">데이터를 바탕으로 문제를 정확히 이해하는 태도와 연결됩니다.</p>
+          </div>
+        </article>
+        <article class="reading-card card">
+          <div class="reading-content">
+            <h3>클린 코드</h3>
+            <p>저자: 로버트 C. 마틴</p>
+            <blockquote>“[독서 후 원문에서 핵심 문장을 직접 인용해 입력]”</blockquote>
+            <p class="connection">읽기 쉽고 유지하기 좋은 소프트웨어를 만드는 기준을 탐구합니다.</p>
+          </div>
+        </article>
+        <article class="reading-card card">
+          <div class="reading-content">
+            <h3>코스모스</h3>
+            <p>저자: 칼 세이건</p>
+            <blockquote>“[독서 후 원문에서 핵심 문장을 직접 인용해 입력]”</blockquote>
+            <p class="connection">근거를 모아 질문을 검증하는 과학적 사고와 연결됩니다.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section class="content-section" id="activities" aria-labelledby="activities-title">
+      <h2 class="section-heading" id="activities-title">수상 및 주요 활동 기록</h2>
+      <label for="activity-search">활동 기록 검색</label>
+      <input class="table-search" id="activity-search" type="search" placeholder="활동명, 역할, 시기 검색">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>시기</th><th>활동명</th><th>구분</th><th>역할 및 성과</th></tr></thead>
+          <tbody id="activity-rows">
+            <tr><td>예시</td><td>급식 잔반 줄이기 데이터 분석</td><td>교과 탐구</td><td>자료를 정리하고 개선 아이디어 제안</td></tr>
+            <tr><td>예시</td><td>개인 포트폴리오 웹 제작</td><td>프로젝트</td><td>페이지 구성 및 인터랙션 구현</td></tr>
+            <tr><td>예시</td><td>과학 탐구 실험 보고서</td><td>탐구 활동</td><td>측정 기록과 결과 해석</td></tr>
+            <tr><td>예시</td><td>프로그래밍 동아리 공동 활동</td><td>동아리</td><td>아이디어 공유 및 협업</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <article class="activity-example">
+        <h3>활동 요약 예시 · 실제 수행 내용과 자료에 맞게 수정하세요</h3>
+        <p><strong>동기:</strong> 급식 잔반을 줄일 방법을 찾기 위해 잔반 현황을 데이터로 살펴보고자 했다.</p>
+        <p><strong>과정:</strong> 기간별 기록을 정리하고 항목에 따른 차이를 비교해 원인을 탐색했다.</p>
+        <p><strong>결과:</strong> 분석 내용을 바탕으로 실천 가능한 개선 아이디어를 제안했다. (실제 수치·결과 입력)</p>
+        <p><strong>배운 점:</strong> 자료를 근거로 문제를 정의하고, 실행 가능한 해결책으로 연결하는 과정을 배웠다.</p>
+      </article>
+    </section>
   </main>
+  <footer class="site-footer">
+    <p>중앙고등학교 | 심준혁 진학 포트폴리오</p>
+    <button class="copy-button" id="copy-email" type="button" data-email="your-email@example.com">이메일 복사</button>
+  </footer>
+  <button class="back-to-top" id="back-to-top" type="button">↑ 맨 위로</button>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <dialog id="project-modal" aria-labelledby="modal-title">
+    <h2 id="modal-title"></h2>
+    <h3>탐구 동기</h3><p id="modal-motivation"></p>
+    <h3>해결 과정</h3><p id="modal-process"></p>
+    <h3>느낀 점</h3><p id="modal-reflection"></p>
+    <button class="details-button" id="modal-close" type="button">닫기</button>
+  </dialog>
+  <script>
+    const themeButton = document.querySelector("#theme-toggle");
+    const applyTheme = (dark) => { document.body.classList.toggle("dark", dark); themeButton.setAttribute("aria-pressed", dark); };
+    applyTheme(localStorage.getItem("pf_dark") === "true");
+    themeButton.addEventListener("click", () => { const dark = document.body.classList.toggle("dark");
+      themeButton.setAttribute("aria-pressed", dark); localStorage.setItem("pf_dark", dark);
+    });
+
+    const filterButtons = document.querySelectorAll(".filter-button");
+    const projectCards = document.querySelectorAll(".project-card");
+    filterButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const category = button.dataset.filter;
+        projectCards.forEach((card) => {
+          card.hidden = category !== "all" && card.dataset.category !== category;
+        });
+        filterButtons.forEach((item) => { item.classList.toggle("active", item === button); item.setAttribute("aria-pressed", item === button); });
+      });
+    });
+
+    const projectModal = document.querySelector("#project-modal");
+    document.querySelectorAll(".details-button[data-title]").forEach((button) => {
+      button.addEventListener("click", () => {
+        document.querySelector("#modal-title").textContent = button.dataset.title;
+        document.querySelector("#modal-motivation").textContent = button.dataset.motivation;
+        document.querySelector("#modal-process").textContent = button.dataset.process;
+        document.querySelector("#modal-reflection").textContent = button.dataset.reflection;
+        projectModal.showModal();
+      });
+    });
+    document.querySelector("#modal-close").addEventListener("click", () => projectModal.close());
+    projectModal.addEventListener("click", (event) => { if (event.target === projectModal) projectModal.close(); });
+    document.addEventListener("keydown", (event) => { if (event.key === "Escape" && projectModal.open) projectModal.close(); });
+
+    const searchInput = document.querySelector("#activity-search");
+    const activityRows = document.querySelectorAll("#activity-rows tr");
+    searchInput.addEventListener("input", () => {
+      const query = searchInput.value.trim().toLocaleLowerCase("ko");
+      activityRows.forEach((row) => {
+        row.hidden = !row.textContent.toLocaleLowerCase("ko").includes(query);
+      });
+    });
+
+    const menuToggle = document.querySelector("#menu-toggle");
+    const navControls = document.querySelector("#nav-controls");
+    menuToggle.addEventListener("click", () => {
+      const expanded = menuToggle.getAttribute("aria-expanded") === "true";
+      menuToggle.setAttribute("aria-expanded", !expanded);
+      navControls.classList.toggle("open", !expanded);
+    });
+    navControls.querySelectorAll(".nav-menu a").forEach((link) => link.addEventListener("click", () => {
+      menuToggle.setAttribute("aria-expanded", "false");
+      navControls.classList.remove("open");
+    }));
+
+    const sections = document.querySelectorAll("main section[id]");
+    const navLinks = document.querySelectorAll(".nav-menu a");
+    const topButton = document.querySelector("#back-to-top");
+    window.addEventListener("scroll", () => {
+      topButton.classList.toggle("visible", window.scrollY > 300);
+      let activeSection = "intro";
+      sections.forEach((section) => { if (window.scrollY >= section.offsetTop - 160) activeSection = section.id; });
+      navLinks.forEach((link) => link.classList.toggle("active", link.hash === `#${activeSection}`));
+    }, { passive: true });
+    window.dispatchEvent(new Event("scroll"));
+    topButton.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+    const copyButton = document.querySelector("#copy-email");
+    const toast = document.querySelector("#toast");
+    let toastTimer;
+    copyButton.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(copyButton.dataset.email);
+        toast.textContent = "복사되었습니다!";
+      } catch {
+        toast.textContent = "복사에 실패했습니다.";
+      }
+      toast.classList.add("visible");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("visible"), 2000);
+    });
+  </script>
 </body>
 </html>
