@@ -788,11 +788,14 @@
     function clearLadderSession() {
       ladderTimers.forEach((timer) => window.clearTimeout(timer));
       ladderTimers.length = 0;
+      if (ladderSession?.scrollFrame !== undefined) window.cancelAnimationFrame(ladderSession.scrollFrame);
       clearLadderCelebration();
       ladderSession = undefined;
       state.ladderBusy = false;
       document.querySelector("#ladder-result").replaceChildren();
-      document.querySelector("#ladder-wrap").innerHTML = '<div class="result-placeholder">결과 대기</div>';
+      const ladderWrap = document.querySelector("#ladder-wrap");
+      ladderWrap.scrollLeft = 0;
+      ladderWrap.innerHTML = '<div class="result-placeholder">결과 대기</div>';
     }
 
     function shuffledIndices(length) {
@@ -1189,10 +1192,51 @@
       });
     }
 
+    function followLadderRoute(session, participant) {
+      if (reducedMotion) return;
+      const wrap = document.querySelector("#ladder-wrap");
+      if (wrap.scrollWidth <= wrap.clientWidth) return;
+      if (session.scrollFrame !== undefined) window.cancelAnimationFrame(session.scrollFrame);
+      session.followParticipant = participant;
+      const path = document.querySelector(`#ladder-path-${participant}`);
+      const svg = path.ownerSVGElement;
+      const pathLength = path.getTotalLength();
+      const startedAt = performance.now();
+      const followFrame = () => {
+        session.scrollFrame = undefined;
+        if (ladderSession !== session || session.followParticipant !== participant || session.completed.has(participant)) return;
+        const progress = Math.min((performance.now() - startedAt) / session.routeDuration, 1);
+        const point = path.getPointAtLength(pathLength * progress);
+        const screenPoint = svg.createSVGPoint();
+        screenPoint.x = point.x;
+        screenPoint.y = point.y;
+        const screenX = screenPoint.matrixTransform(svg.getScreenCTM()).x;
+        const wrapLeft = wrap.getBoundingClientRect().left;
+        const pathX = screenX - wrapLeft + wrap.scrollLeft;
+        const maxScroll = wrap.scrollWidth - wrap.clientWidth;
+        const targetScroll = Math.max(0, Math.min(maxScroll, pathX - wrap.clientWidth * .55));
+        wrap.scrollLeft += (targetScroll - wrap.scrollLeft) * .2;
+        if (progress < 1) session.scrollFrame = window.requestAnimationFrame(followFrame);
+      };
+      session.scrollFrame = window.requestAnimationFrame(followFrame);
+    }
+
     function finishLadderRoute(session, participant) {
       if (ladderSession !== session || session.completed.has(participant)) return;
       const trace = session.traces[participant];
       session.completed.add(participant);
+      if (session.followParticipant === participant) {
+        const nextParticipant = session.manual
+          ? Array.from(session.started).reverse().find((startedParticipant) => !session.completed.has(startedParticipant))
+          : undefined;
+        if (nextParticipant === undefined) {
+          session.followParticipant = undefined;
+          if (session.scrollFrame !== undefined) window.cancelAnimationFrame(session.scrollFrame);
+          session.scrollFrame = undefined;
+        } else {
+          followLadderRoute(session, nextParticipant);
+        }
+      }
       document.querySelector(`#ladder-cell-${trace.endLane}`).classList.add("is-arrived");
       const startLabel = document.querySelector(`#ladder-label-${participant}`);
       if (trace.winning) startLabel.classList.add("is-winner");
@@ -1240,6 +1284,7 @@
         const motion = runner.querySelector("animateMotion");
         if (typeof motion.beginElement === "function") motion.beginElement();
       }
+      followLadderRoute(session, participant);
       updateControls();
       scheduleLadderTimer(
         () => finishLadderRoute(session, participant),
@@ -1252,10 +1297,13 @@
       updateControls();
       session.traces.forEach((trace, index) => {
         const startDelay = reducedMotion ? 0 : index * session.routeInterval;
-        if (index > 0 && !reducedMotion) {
+        if (!reducedMotion) {
           scheduleLadderTimer(() => {
             if (ladderSession === session) {
-              document.querySelector("#ladder-status").textContent = `${getParticipantLabel(trace.participant)} 내려가는 중... (${index + 1}/${session.traces.length})`;
+              if (index > 0) {
+                document.querySelector("#ladder-status").textContent = `${getParticipantLabel(trace.participant)} 내려가는 중... (${index + 1}/${session.traces.length})`;
+              }
+              followLadderRoute(session, trace.participant);
             }
           }, startDelay);
         }
