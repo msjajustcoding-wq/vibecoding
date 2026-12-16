@@ -1028,9 +1028,9 @@
       const winner = available[Math.floor(Math.random() * available.length)];
       const visibleIndex = available.indexOf(winner);
       const slice = 360 / available.length;
-      const centerAngle = (visibleIndex + .5) * slice;
+      const landingAngle = (visibleIndex + .12 + Math.random() * .76) * slice;
       const currentAngle = ((state.rotation % 360) + 360) % 360;
-      const alignment = (360 - centerAngle - currentAngle + 360) % 360;
+      const alignment = (360 - landingAngle - currentAngle + 360) % 360;
       state.rotation += 360 * 6 + alignment;
       document.querySelector("#wheel").style.transform = `rotate(${state.rotation}deg)`;
       spinTimer = window.setTimeout(() => {
