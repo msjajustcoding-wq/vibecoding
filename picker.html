@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f7ff">
+  <title>모두의 랜덤 픽 | 제비뽑기 · 룰렛 · 사다리</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #f5f7ff;
+      --surface: #fff;
+      --ink: #17213b;
+      --muted: #74809b;
+      --line: #e7eaf3;
+      --primary: #6258e8;
+      --primary-dark: #4b42c8;
+      --soft: #f0efff;
+      --mint: #dff8ef;
+      --shadow: 0 18px 50px #26346b12;
+      --ease-out: cubic-bezier(.2, .8, .2, 1);
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 10% 5%, #e8e7ff 0, transparent 30rem),
+        radial-gradient(ellipse at 100% 30%, #e1f8f2 0, transparent 26rem),
+        var(--page);
+      font-family: "Galmuri11", "Galmuri9", monospace;
+    }
+
+    body::before, body::after {
+      position: fixed;
+      z-index: 0;
+      width: 25rem;
+      height: 25rem;
+      border-radius: 50%;
+      content: "";
+      filter: blur(70px);
+      opacity: .38;
+      pointer-events: none;
+      animation: ambient-float 18s ease-in-out infinite alternate;
+    }
+    body::before { top: 8%; left: -12rem; background: #c9c4ff; }
+    body::after { right: -12rem; bottom: 3%; background: #b7efdf; animation-delay: -8s; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .page { position: relative; z-index: 1; width: min(1120px, calc(100% - 40px)); margin: 0 auto; padding: 28px 0 64px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; animation: slide-down .55s var(--ease-out) both; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; transition: transform .25s var(--ease-out); }
+    .brand:hover { transform: translateX(3px); }
+    .brand-mark { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 13px; color: white; background: var(--primary); box-shadow: 0 7px 16px #6258e83b; animation: brand-pop .65s .15s var(--ease-out) backwards; transition: transform .45s var(--ease-out), box-shadow .25s; }
+    .brand:hover .brand-mark { transform: rotate(45deg) scale(1.08); box-shadow: 0 10px 24px #6258e85e; }
+    .back-link { color: var(--muted); font-size: .92rem; text-decoration: none; transition: color .2s, transform .2s; }
+    .back-link:hover { color: var(--primary); transform: translateX(-3px); }
+    .intro { padding: 34px 0 24px; text-align: center; }
+    h1 {
+      margin: 12px 0 10px;
+      background: linear-gradient(100deg, var(--ink) 34%, var(--primary) 50%, var(--ink) 66%);
+      background-size: 220% 100%;
+      background-clip: text;
+      color: transparent;
+      font-size: clamp(2rem, 5vw, 3.4rem);
+      letter-spacing: -.055em;
+      line-height: 1.15;
+      -webkit-background-clip: text;
+      animation: title-enter .75s .2s var(--ease-out) both, title-shimmer 8s 1s linear infinite;
+    }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 18px; }
+    .card { border: 1px solid #e8eaf3; border-radius: 22px; background: var(--surface); box-shadow: var(--shadow); transition: transform .35s var(--ease-out), box-shadow .35s, border-color .35s; }
+    .card:hover { transform: translateY(-4px); border-color: #dcd9ff; box-shadow: 0 24px 60px #26346b1c; }
+    .people-card { padding: 24px; animation: card-enter .7s .25s var(--ease-out) backwards; }
+    .game-card { animation: card-enter .7s .38s var(--ease-out) backwards; }
+    .settings-title, .game-heading h2 { margin: 0; font-size: 1.2rem; }
+    .settings-title { margin-bottom: 16px; }
+    .setting-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .setting-field label { display: block; margin: 0 0 9px; font-size: 1.05rem; font-weight: 750; }
+    input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid #8a82ff88; outline-offset: 3px; }
+    .count-field { display: flex; align-items: center; gap: 12px; }
+    .count-field input { flex: 1; width: 100%; min-width: 0; max-width: 260px; min-height: 72px; padding: 10px 16px; border: 1px solid var(--line); border-radius: 13px; outline: none; color: var(--ink); background: #fcfcff; font-size: 2rem; font-weight: 750; text-align: center; transition: border-color .2s, box-shadow .2s, transform .2s; }
+    .count-field input:focus { transform: scale(1.025); border-color: var(--primary); box-shadow: 0 0 0 4px #6258e81c; }
+    .count-field span { color: var(--muted); font-size: 1.25rem; }
+    .game-card { min-width: 0; overflow: hidden; }
+    .game-heading { padding: 24px 24px 0; }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; padding: 6px; margin: 18px 24px 0; border-radius: 14px; background: #f4f5fa; }
+    .tab {
+      padding: 11px 8px;
+      border: 0;
+      border-radius: 10px;
+      color: var(--muted);
+      background: transparent;
+      font-size: .9rem;
+      font-weight: 750;
+      transition: color .2s, background .2s, box-shadow .25s, transform .2s;
+    }
+    .tab:hover { color: var(--primary-dark); transform: translateY(-1px); }
+    .tab:active { transform: scale(.96); }
+    .tab[aria-selected="true"] { color: var(--primary-dark); background: white; box-shadow: 0 4px 14px #222b4d18; animation: tab-settle .3s var(--ease-out); }
+    .panel { padding: 24px; }
+    .panel[hidden] { display: none; }
+    .panel:not([hidden]) { animation: panel-enter .4s var(--ease-out) both; }
+    .panel-title { margin: 0 0 5px; font-size: 1rem; animation: slide-up .4s .04s var(--ease-out) both; }
+    .panel-description { margin: 0 0 20px; color: var(--muted); font-size: .86rem; animation: slide-up .45s .1s var(--ease-out) both; }
+    .primary-button {
+      display: inline-flex;
+      min-height: 48px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 22px;
+      border: 0;
+      border-radius: 13px;
+      color: white;
+      background: var(--primary);
+      box-shadow: 0 8px 18px #6258e83b;
+      font-weight: 800;
+      isolation: isolate;
+      overflow: hidden;
+      transition: transform .22s var(--ease-out), background .22s, opacity .22s, box-shadow .22s;
+    }
+    .primary-button::before { position: absolute; z-index: -1; top: -50%; left: -65%; width: 38%; height: 200%; background: #ffffff55; content: ""; transform: skewX(-22deg); transition: left .55s var(--ease-out); }
+    .primary-button:hover:not(:disabled)::before { left: 130%; }
+    .primary-button:hover:not(:disabled) { transform: translateY(-3px) scale(1.015); background: var(--primary-dark); box-shadow: 0 12px 24px #6258e850; }
+    .primary-button:active:not(:disabled) { transform: translateY(0) scale(.97); }
+    .primary-button span { display: inline-block; transition: transform .25s var(--ease-out); }
+    .primary-button:hover:not(:disabled) span { transform: translateX(4px) rotate(-8deg); }
+    .primary-button:disabled { cursor: not-allowed; opacity: .48; box-shadow: none; }
+    .secondary-button { min-height: 40px; padding: 0 15px; border: 1px solid var(--line); border-radius: 11px; color: var(--muted); background: white; font-weight: 700; transition: transform .2s, color .2s, border-color .2s, box-shadow .2s; }
+    .secondary-button:hover { transform: translateY(-2px); border-color: #c7c2ff; color: var(--primary-dark); box-shadow: 0 6px 14px #6258e817; }
+    .secondary-button:active { transform: scale(.97); }
+    .action-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .error-message { min-height: 22px; margin: 10px 0 0; color: #c2414b; font-size: .84rem; opacity: 0; transform: translateY(-3px); transition: opacity .2s, transform .2s; }
+    .error-message.is-visible { opacity: 1; transform: translateY(0); animation: error-nudge .35s var(--ease-out); }
+    .result-area { position: relative; min-height: 98px; margin-top: 20px; isolation: isolate; }
+    .result-placeholder { position: relative; display: grid; min-height: 92px; place-items: center; overflow: hidden; padding: 18px; border: 1px dashed #dfe2ee; border-radius: 15px; color: #929ab0; text-align: center; font-size: .9rem; animation: placeholder-in .45s var(--ease-out) both; }
+    .result-placeholder::after { position: absolute; top: -80%; left: -40%; width: 20%; height: 260%; background: linear-gradient(90deg, transparent, #6258e80b, transparent); content: ""; transform: rotate(25deg); animation: placeholder-shimmer 4s ease-in-out infinite; }
+    .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+    .winner-card { position: relative; overflow: hidden; padding: 15px 12px; border: 1px solid #e6e3ff; border-radius: 15px; background: linear-gradient(145deg, #f8f7ff, #fff); text-align: center; animation: pop-in .48s var(--ease-out) backwards; transition: transform .22s var(--ease-out), box-shadow .22s; }
+    .winner-card::before { position: absolute; top: -55%; left: -35%; width: 22%; height: 210%; background: #ffffffaa; content: ""; transform: rotate(28deg); animation: card-glint .8s .18s ease-out both; }
+    .winner-card:hover { z-index: 1; transform: translateY(-4px) scale(1.025); box-shadow: 0 12px 25px #6258e820; }
+    .winner-number { display: block; margin-bottom: 4px; color: var(--primary); font-size: .72rem; font-weight: 800; letter-spacing: .08em; }
+    .winner-person { display: inline-block; color: var(--ink); font-size: 1.2rem; font-weight: 900; }
+    .celebration { position: absolute; z-index: 3; inset: 0; overflow: hidden; pointer-events: none; }
+    .confetti-piece { position: absolute; top: -12px; left: var(--left); width: 7px; height: 11px; border-radius: 2px; background: var(--color); animation: confetti-fall 1.15s var(--ease-out) var(--delay) both; }
+    .wheel-stage { position: relative; display: grid; width: min(100%, 380px); aspect-ratio: 1; place-items: center; margin: 4px auto 18px; isolation: isolate; animation: wheel-arrive .6s var(--ease-out) both; }
+    .wheel-stage::before { position: absolute; z-index: -1; inset: 2%; border: 2px solid #8176f333; border-radius: 50%; content: ""; transform: scale(.94); transition: transform .4s, box-shadow .4s; }
+    .wheel-stage.is-spinning::before { transform: scale(1.06); box-shadow: 0 0 0 10px #8176f31a, 0 0 38px #8176f34d; animation: wheel-aura .9s ease-in-out infinite alternate; }
+    .wheel-pointer { position: absolute; top: -1px; z-index: 2; width: 0; height: 0; border-right: 14px solid transparent; border-left: 14px solid transparent; border-top: 28px solid #ff6b73; filter: drop-shadow(0 3px 2px #17213b22); transform-origin: 50% 0; animation: pointer-float 2.4s ease-in-out infinite; }
+    .wheel-stage.is-spinning .wheel-pointer { animation: pointer-tick .16s ease-in-out infinite alternate; }
+    .wheel {
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      border: 8px solid white;
+      border-radius: 50%;
+      box-shadow: 0 12px 30px #28335b25;
+      transform: rotate(0deg);
+      transition: transform 4.2s cubic-bezier(.12,.78,.12,1), box-shadow .3s;
+    }
+    .wheel:hover { box-shadow: 0 18px 42px #28335b35; }
+    .wheel-center { position: absolute; width: 48px; height: 48px; border: 5px solid white; border-radius: 50%; background: var(--ink); box-shadow: 0 2px 6px #17213b40; transition: transform .25s, box-shadow .25s; }
+    .wheel-stage:hover .wheel-center { transform: scale(1.12); box-shadow: 0 0 0 7px #ffffff77, 0 2px 8px #17213b4d; }
+    .wheel-empty { display: grid; width: 100%; aspect-ratio: 1; place-items: center; border: 1px dashed var(--line); border-radius: 50%; color: var(--muted); text-align: center; animation: placeholder-in .45s var(--ease-out) both; }
+    .ladder-modes { display: flex; gap: 8px; margin: 0 0 16px; }
+    .ladder-mode-button { flex: 1; min-height: 42px; border: 1px solid var(--line); border-radius: 12px; background: #f7f7fc; color: var(--muted); cursor: pointer; font: inherit; font-size: .82rem; font-weight: 800; transition: background .2s, color .2s, border-color .2s, transform .2s; }
+    .ladder-mode-button:hover { transform: translateY(-2px); }
+    .ladder-mode-button.is-active { border-color: #8176f3; background: #efedff; color: var(--primary-dark); }
+    .ladder-wrap { overflow-x: auto; padding: 4px 0 10px; border-radius: 12px; }
+    .ladder-svg { display: block; width: 100%; min-width: 440px; height: auto; animation: ladder-enter .5s var(--ease-out) both; }
+    .ladder-line { stroke: #c9cde0; stroke-dasharray: 440; stroke-dashoffset: 440; stroke-width: 3; stroke-linecap: round; animation: rail-draw .8s var(--ease-out) forwards; }
+    .ladder-rung { stroke: #aaa5f1; stroke-dasharray: 100; stroke-dashoffset: 100; stroke-width: 4; stroke-linecap: round; animation: rail-draw .42s var(--ease-out) forwards; }
+    .ladder-label { fill: #414a67; font-size: 16px; font-weight: 750; text-anchor: middle; }
+    .ladder-label.is-selectable { cursor: pointer; transition: fill .2s, opacity .2s; }
+    .ladder-label.is-selectable:hover, .ladder-label.is-selectable:focus { fill: var(--primary); text-decoration: underline; }
+    .ladder-cell { fill: #f4f5fa; stroke: #e3e6f0; stroke-width: 1.5; opacity: 1; visibility: visible; transform-box: fill-box; transform-origin: center; animation: destination-cell-in .42s var(--ease-out) forwards; }
+    .ladder-cell.is-winner { fill: #fecaca; stroke: #dc2626; stroke-width: 2.5; filter: drop-shadow(0 3px 6px #dc262640); }
+    .ladder-cell.is-arrived { animation: destination-hit .65s var(--ease-out) both; }
+    .ladder-destination { fill: #6a7185; font-size: 12px; font-weight: 750; text-anchor: middle; opacity: 1; visibility: visible; }
+    .ladder-destination.is-winner { fill: #991b1b; font-weight: 900; }
+    .ladder-route { fill: none; stroke: var(--route-color, #34b78b); stroke-dasharray: 100; stroke-dashoffset: 100; stroke-linecap: round; stroke-linejoin: round; stroke-width: 4; }
+    .ladder-route.is-running { animation: trace var(--route-duration, 1100ms) linear var(--route-delay, 0ms) forwards; }
+    .ladder-runner { fill: #fff; stroke: var(--route-color, #34b78b); stroke-width: 3; filter: drop-shadow(0 0 4px #26346b66); opacity: 0; }
+    .ladder-runner.is-running { opacity: 1; }
+    .ladder-effect-ring, .ladder-effect-spark { opacity: 0; transform-box: fill-box; transform-origin: center; }
+    .ladder-effect { pointer-events: none; }
+    .ladder-fireworks.is-active .ladder-effect-ring { fill: none; stroke: #fbbf24; stroke-width: 2; animation: firework-ring .8s ease-out both; }
+    .ladder-explosion.is-active .ladder-effect-ring { fill: none; stroke: #fb923c; stroke-width: 3; animation: explosion-ring .58s ease-out both; }
+    .ladder-fireworks.is-active .ladder-effect-spark { fill: var(--spark-color); animation: firework-spark .8s ease-out var(--spark-delay) both; }
+    .ladder-explosion.is-active .ladder-effect-spark { fill: var(--spark-color); animation: explosion-spark .58s ease-out var(--spark-delay) both; }
+    .ladder-note { color: var(--muted); font-size: .85rem; text-align: center; animation: result-line-in .55s .2s var(--ease-out) both; }
+    .ladder-note.is-result { color: var(--primary-dark); font-size: .95rem; font-weight: 850; }
+    @keyframes ambient-float { from { transform: translate3d(-12px, -10px, 0) scale(.92); } to { transform: translate3d(35px, 32px, 0) scale(1.08); } }
+    @keyframes slide-down { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slide-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes card-enter { from { opacity: 0; transform: translateY(18px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes brand-pop { 0% { opacity: 0; transform: rotate(-25deg) scale(.55); } 75% { transform: rotate(8deg) scale(1.12); } 100% { opacity: 1; transform: rotate(0) scale(1); } }
+    @keyframes title-enter { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes title-shimmer { 0%, 75%, 100% { background-position: 100% 0; } 88% { background-position: 0 0; } }
+    @keyframes tab-settle { 0% { transform: scale(.95); } 70% { transform: scale(1.035); } 100% { transform: scale(1); } }
+    @keyframes panel-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes error-nudge { 25% { transform: translateX(-4px); } 55% { transform: translateX(3px); } 80% { transform: translateX(-1px); } }
+    @keyframes placeholder-in { from { opacity: 0; transform: scale(.985); } to { opacity: 1; transform: scale(1); } }
+    @keyframes placeholder-shimmer { 0%, 65% { left: -40%; } 100% { left: 130%; } }
+    @keyframes pop-in { from { opacity: 0; transform: translateY(10px) scale(.92); } 70% { opacity: 1; transform: translateY(-2px) scale(1.025); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes card-glint { from { left: -35%; } to { left: 135%; } }
+    @keyframes confetti-fall { 0% { opacity: 0; transform: translate3d(0, -8px, 0) rotate(0); } 12% { opacity: 1; } 100% { opacity: 0; transform: translate3d(var(--drift), 110px, 0) rotate(var(--turn)); } }
+    @keyframes wheel-arrive { from { opacity: 0; transform: scale(.92) rotate(-8deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
+    @keyframes wheel-aura { to { box-shadow: 0 0 0 16px #8176f30a, 0 0 48px #8176f366; } }
+    @keyframes pointer-float { 50% { transform: translateY(3px); } }
+    @keyframes pointer-tick { to { transform: rotate(6deg); } }
+    @keyframes ladder-enter { from { opacity: 0; transform: translateY(12px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes rail-draw { to { stroke-dashoffset: 0; } }
+    @keyframes destination-cell-in { from { opacity: 0; transform: scale(.78); } to { opacity: 1; visibility: visible; transform: scale(1); } }
+    @keyframes destination-hit { 0% { transform: scale(1); } 45% { transform: scale(1.3); } 100% { transform: scale(1); } }
+    @keyframes firework-ring { 0% { opacity: .9; transform: scale(.2); } 100% { opacity: 0; transform: scale(7); } }
+    @keyframes firework-spark { 0% { opacity: 1; transform: translate(0, 0) scale(1); } 100% { opacity: 0; transform: translate(var(--spark-x), var(--spark-y)) scale(.15); } }
+    @keyframes explosion-ring { 0% { opacity: .95; transform: scale(.3); } 100% { opacity: 0; transform: scale(6); } }
+    @keyframes explosion-spark { 0% { opacity: 1; transform: translate(0, 0) scale(1.2); } 100% { opacity: 0; transform: translate(var(--spark-x), var(--spark-y)) scale(.1); } }
+    @keyframes trace { to { stroke-dashoffset: 0; } }
+    @keyframes result-line-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    @media (max-width: 760px) {
+      .page { width: min(100% - 28px, 560px); padding-top: 18px; }
+      .intro { padding: 40px 0 25px; }
+      .layout { grid-template-columns: 1fr; }
+      .people-card, .panel { padding: 20px; }
+      .game-heading { padding: 20px 20px 0; }
+      .tabs { margin: 16px 20px 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-delay: 0ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+      .confetti-piece { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <a class="brand" href="./index.html"><span class="brand-mark" aria-hidden="true">✦</span>모두의 랜덤 픽</a>
+      <a class="back-link" href="./index.html">← 포트폴리오</a>
+    </header>
+
+    <section class="intro" aria-labelledby="page-title">
+      <h1 id="page-title">랜덤 인원 뽑기</h1>
+    </section>
+
+    <main class="layout">
+      <section class="card people-card" aria-labelledby="people-title">
+        <h2 class="settings-title" id="people-title">인원 설정</h2>
+        <div class="setting-grid">
+          <div class="setting-field">
+            <label for="participant-count">참가 인원</label>
+            <div class="count-field">
+              <input id="participant-count" type="number" min="1" max="30" value="8" inputmode="numeric">
+              <span>명</span>
+            </div>
+          </div>
+          <div class="setting-field">
+            <label for="winner-count">뽑을 인원</label>
+            <div class="count-field">
+              <input id="winner-count" type="number" min="1" max="8" value="1" inputmode="numeric">
+              <span>명</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card game-card" aria-labelledby="game-title">
+        <div class="game-heading">
+          <h2 id="game-title">뽑기 방식</h2>
+        </div>
+        <div class="tabs" role="tablist" aria-label="뽑기 방법">
+          <button class="tab" id="tab-draw" type="button" role="tab" aria-selected="true" aria-controls="panel-draw">🎟️ 제비뽑기</button>
+          <button class="tab" id="tab-wheel" type="button" role="tab" aria-selected="false" aria-controls="panel-wheel" tabindex="-1">🎡 룰렛</button>
+          <button class="tab" id="tab-ladder" type="button" role="tab" aria-selected="false" aria-controls="panel-ladder" tabindex="-1">🪜 사다리</button>
+        </div>
+
+        <section class="panel" id="panel-draw" role="tabpanel" aria-labelledby="tab-draw">
+          <h3 class="panel-title">🎟️ 제비뽑기</h3>
+          <p class="panel-description">한 번에 한 명씩 · 중복 없이 누적</p>
+          <div class="action-row">
+            <button class="primary-button" id="draw-button" type="button"><strong id="draw-button-label">제비 뽑기 (0/1)</strong><span aria-hidden="true">→</span></button>
+            <button class="secondary-button reset-button" type="button">다시 뽑기</button>
+          </div>
+          <p class="error-message" id="draw-error" role="alert"></p>
+          <div class="result-area" id="draw-result" aria-live="polite">
+            <div class="result-placeholder">결과 대기</div>
+          </div>
+        </section>
+
+        <section class="panel" id="panel-wheel" role="tabpanel" aria-labelledby="tab-wheel" hidden>
+          <h3 class="panel-title">🎡 룰렛</h3>
+          <p class="panel-description">한 번에 한 명씩 · 중복 없이 추첨</p>
+          <div class="wheel-stage" id="wheel-stage">
+            <span class="wheel-pointer" aria-hidden="true"></span>
+            <canvas class="wheel" id="wheel" aria-label="참가 번호가 표시된 룰렛"></canvas>
+            <span class="wheel-center" aria-hidden="true"></span>
+          </div>
+          <div class="action-row">
+            <button class="primary-button" id="spin-button" type="button">룰렛 돌리기 <span aria-hidden="true">↻</span></button>
+            <button class="secondary-button reset-button" type="button">다시 뽑기</button>
+          </div>
+          <p class="error-message" id="wheel-error" role="alert"></p>
+          <div class="result-area" id="wheel-result" aria-live="polite">
+            <div class="result-placeholder">결과 대기</div>
+          </div>
+        </section>
+
+        <section class="panel" id="panel-ladder" role="tabpanel" aria-labelledby="tab-ladder" hidden>
+          <h3 class="panel-title">🪜 사다리 타기</h3>
+          <div class="ladder-modes" role="group" aria-label="사다리 진행 방식">
+            <button class="ladder-mode-button is-active" id="ladder-mode-auto" type="button" aria-pressed="true">자동 진행</button>
+            <button class="ladder-mode-button" id="ladder-mode-manual" type="button" aria-pressed="false">순서 직접 선택</button>
+          </div>
+          <p class="panel-description" id="ladder-description">번호별로 차례로 내려가요</p>
+          <div class="ladder-wrap" id="ladder-wrap">
+            <div class="result-placeholder">결과 대기</div>
+          </div>
+          <div class="action-row">
+            <button class="primary-button" id="ladder-button" type="button"><strong id="ladder-button-label">사다리 타기</strong><span aria-hidden="true">↓</span></button>
+            <button class="secondary-button reset-button" type="button">다시 만들기</button>
+          </div>
+          <p class="error-message" id="ladder-error" role="alert"></p>
+          <div class="result-area" id="ladder-result" aria-live="polite"></div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const participantCountInput = document.querySelector("#participant-count");
+    const winnerCountInput = document.querySelector("#winner-count");
+    const tabs = [...document.querySelectorAll('[role="tab"]')];
+    const panels = [...document.querySelectorAll('[role="tabpanel"]')];
+    const colors = ["#8176f3", "#f28a83", "#f4b963", "#55c5a3", "#56a8df", "#e786b8", "#7588d9", "#83bd73", "#e49356", "#6dbbc4", "#bc8ae0", "#d4aa63"];
+    const rainbowHues = [0, 30, 55, 120, 210, 250, 285];
+    const state = { drawSelectedIndices: [], selectedIndices: [], rotation: 0, spinning: false, ladderBusy: false };
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const ladderModeButtons = {
+      auto: document.querySelector("#ladder-mode-auto"),
+      manual: document.querySelector("#ladder-mode-manual"),
+    };
+    const ladderButtonLabel = document.querySelector("#ladder-button-label");
+    let ladderMode = "auto";
+    let ladderSession;
+    let spinTimer;
+    const ladderTimers = [];
+
+    function getParticipantCount() {
+      const count = Number(participantCountInput.value);
+      return Number.isInteger(count) ? count : 0;
+    }
+
+    function getWinnerCount() {
+      const count = Number(winnerCountInput.value);
+      return Number.isInteger(count) && count > 0 ? count : 0;
+    }
+
+    function clearError(id) {
+      const error = document.querySelector(`#${id}`);
+      error.textContent = "";
+      error.classList.remove("is-visible");
+    }
+
+    function showError(id, message) {
+      const error = document.querySelector(`#${id}`);
+      error.textContent = message;
+      error.classList.remove("is-visible");
+      void error.offsetWidth;
+      error.classList.add("is-visible");
+    }
+
+    function validateSelection() {
+      const total = getParticipantCount();
+      const count = getWinnerCount();
+      if (total < 1 || total > 30) return { error: "참가 인원은 1명부터 30명까지 설정해 주세요." };
+      if (!count) return { error: "뽑을 인원은 1명 이상으로 입력해 주세요." };
+      if (count > total) return { error: `참가 인원 ${total}명보다 많이 뽑을 수 없어요.` };
+      return { total, count };
+    }
+
+    function updateControls() {
+      const total = getParticipantCount();
+      winnerCountInput.max = String(Math.max(total, 1));
+      const target = getWinnerCount();
+      const drawComplete = target > 0 && state.drawSelectedIndices.length >= target;
+      drawButton.disabled = state.spinning || drawComplete;
+      spinButton.disabled = state.spinning || (getWinnerCount() > 0 && state.selectedIndices.length >= getWinnerCount());
+      ladderButton.disabled = state.spinning || state.ladderBusy;
+      ladderButtonLabel.textContent = ladderMode === "manual"
+        ? ladderSession ? "새 사다리 만들기" : "사다리 만들기"
+        : "사다리 타기";
+      drawButtonLabel.textContent = drawComplete
+        ? `뽑기 완료 (${state.drawSelectedIndices.length}/${target})`
+        : state.drawSelectedIndices.length
+          ? `다음 제비 뽑기 (${state.drawSelectedIndices.length}/${target})`
+          : `제비 뽑기 (0/${target || 0})`;
+      drawButton.setAttribute("aria-label", `제비 뽑기 ${state.drawSelectedIndices.length}/${target || 0}명`);
+      spinButton.setAttribute("aria-label", `룰렛에서 ${getWinnerCount() || 0}명 뽑기`);
+    }
+
+    function setResult(container, indices) {
+      container.replaceChildren();
+      const grid = document.createElement("div");
+      grid.className = "result-grid";
+      indices.forEach((index, position) => {
+        const card = document.createElement("div");
+        card.className = "winner-card";
+        card.style.animationDelay = `${position * 70}ms`;
+        const number = document.createElement("span");
+        number.className = "winner-number";
+        number.textContent = `${position + 1}번째 당첨`;
+        const participant = document.createElement("strong");
+        participant.className = "winner-person";
+        participant.textContent = `${index + 1}번`;
+        card.append(number, participant);
+        grid.append(card);
+      });
+      container.append(grid);
+      celebrate(container);
+    }
+
+    function celebrate(container) {
+      container.querySelector(".celebration")?.remove();
+      if (reducedMotion) return;
+      const celebration = document.createElement("div");
+      celebration.className = "celebration";
+      celebration.setAttribute("aria-hidden", "true");
+      const colorsForConfetti = ["#8176f3", "#f28a83", "#f4b963", "#55c5a3", "#56a8df"];
+      for (let index = 0; index < 24; index++) {
+        const piece = document.createElement("i");
+        piece.className = "confetti-piece";
+        piece.style.setProperty("--left", `${Math.random() * 100}%`);
+        piece.style.setProperty("--drift", `${Math.round(Math.random() * 110 - 55)}px`);
+        piece.style.setProperty("--turn", `${Math.round(Math.random() * 540 - 270)}deg`);
+        piece.style.setProperty("--delay", `${Math.random() * .28}s`);
+        piece.style.setProperty("--color", colorsForConfetti[index % colorsForConfetti.length]);
+        celebration.append(piece);
+      }
+      container.append(celebration);
+      window.setTimeout(() => celebration.remove(), 1700);
+    }
+
+    function animateLadderOutcome(trace) {
+      if (reducedMotion) return;
+      const svg = document.querySelector(".ladder-svg");
+      const cell = document.querySelector(`#ladder-cell-${trace.endLane}`);
+      const centerX = Number(cell.getAttribute("x")) + Number(cell.getAttribute("width")) / 2;
+      const centerY = Number(cell.getAttribute("y")) + Number(cell.getAttribute("height")) / 2;
+      const group = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      group.setAttribute("class", `ladder-effect ${trace.winning ? "ladder-fireworks" : "ladder-explosion"}`);
+      group.setAttribute("transform", `translate(${centerX} ${centerY})`);
+      group.setAttribute("aria-hidden", "true");
+      const ring = document.createElementNS(svg.namespaceURI, "circle");
+      ring.setAttribute("class", "ladder-effect-ring");
+      ring.setAttribute("cx", "0");
+      ring.setAttribute("cy", "0");
+      ring.setAttribute("r", "4");
+      group.append(ring);
+      const colorsForEffect = trace.winning
+        ? ["#fbbf24", "#fb7185", "#38bdf8", "#a78bfa", "#34d399"]
+        : ["#ef4444", "#f97316", "#fbbf24", "#64748b"];
+      const sparkCount = trace.winning ? 24 : 16;
+      for (let index = 0; index < sparkCount; index++) {
+        const angle = (Math.PI * 2 * index) / sparkCount;
+        const distance = trace.winning ? 34 : 26;
+        const spark = document.createElementNS(svg.namespaceURI, "circle");
+        spark.setAttribute("class", "ladder-effect-spark");
+        spark.setAttribute("cx", "0");
+        spark.setAttribute("cy", "0");
+        spark.setAttribute("r", trace.winning ? "2.5" : "3.5");
+        spark.style.setProperty("--spark-x", `${Math.cos(angle) * distance}px`);
+        spark.style.setProperty("--spark-y", `${Math.sin(angle) * distance}px`);
+        spark.style.setProperty("--spark-color", colorsForEffect[index % colorsForEffect.length]);
+        spark.style.setProperty("--spark-delay", `${(index % 4) * 25}ms`);
+        group.append(spark);
+      }
+      svg.insertBefore(group, cell);
+      window.requestAnimationFrame(() => group.classList.add("is-active"));
+      window.setTimeout(() => group.remove(), 1000);
+    }
+
+    function snapWheelToStart() {
+      const wheel = document.querySelector("#wheel");
+      wheel.style.transition = "none";
+      wheel.style.transform = "rotate(0deg)";
+      void wheel.offsetHeight;
+      wheel.style.transition = "";
+    }
+
+    function clearLadderSession() {
+      ladderTimers.forEach((timer) => window.clearTimeout(timer));
+      ladderTimers.length = 0;
+      ladderSession = undefined;
+      state.ladderBusy = false;
+      document.querySelector("#ladder-result").replaceChildren();
+      document.querySelector("#ladder-wrap").innerHTML = '<div class="result-placeholder">결과 대기</div>';
+    }
+
+    function shuffledIndices(length) {
+      const indices = Array.from({ length }, (_, index) => index);
+      for (let index = indices.length - 1; index > 0; index--) {
+        const other = Math.floor(Math.random() * (index + 1));
+        [indices[index], indices[other]] = [indices[other], indices[index]];
+      }
+      return indices;
+    }
+
+    function resetModeResults() {
+      window.clearTimeout(spinTimer);
+      spinTimer = undefined;
+      state.drawSelectedIndices = [];
+      state.selectedIndices = [];
+      state.rotation = 0;
+      state.spinning = false;
+      clearError("draw-error");
+      clearError("wheel-error");
+      clearError("ladder-error");
+      document.querySelector("#draw-result").innerHTML = '<div class="result-placeholder">결과 대기</div>';
+      document.querySelector("#wheel-result").innerHTML = '<div class="result-placeholder">결과 대기</div>';
+      clearLadderSession();
+      document.querySelector("#wheel-stage").classList.remove("is-spinning");
+      snapWheelToStart();
+      drawWheel();
+      updateControls();
+    }
+
+    function activateTab(tab) {
+      if (tab.getAttribute("aria-selected") === "true") return;
+      tabs.forEach((item) => {
+        const active = item === tab;
+        item.setAttribute("aria-selected", String(active));
+        item.tabIndex = active ? 0 : -1;
+      });
+      panels.forEach((panel) => { panel.hidden = panel.id !== tab.getAttribute("aria-controls"); });
+      if (tab.getAttribute("aria-controls") === "panel-wheel" || tab.getAttribute("aria-controls") === "panel-ladder") {
+        winnerCountInput.value = "1";
+      }
+      resetModeResults();
+    }
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener("click", () => activateTab(tab));
+      tab.addEventListener("keydown", (event) => {
+        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+        event.preventDefault();
+        const offset = event.key === "ArrowRight" ? 1 : -1;
+        const next = tabs[(index + offset + tabs.length) % tabs.length];
+        activateTab(next);
+        next.focus();
+      });
+    });
+
+    Object.entries(ladderModeButtons).forEach(([mode, button]) => {
+      button.addEventListener("click", () => {
+        if (ladderMode === mode) return;
+        ladderMode = mode;
+        Object.entries(ladderModeButtons).forEach(([buttonMode, modeButton]) => {
+          const active = buttonMode === ladderMode;
+          modeButton.classList.toggle("is-active", active);
+          modeButton.setAttribute("aria-pressed", String(active));
+        });
+        document.querySelector("#ladder-description").textContent = ladderMode === "manual"
+          ? "번호를 누른 순서대로 내려가요"
+          : "번호별로 차례로 내려가요";
+        clearLadderSession();
+        updateControls();
+      });
+    });
+
+    const drawButton = document.querySelector("#draw-button");
+    const drawButtonLabel = document.querySelector("#draw-button-label");
+    const spinButton = document.querySelector("#spin-button");
+    const ladderButton = document.querySelector("#ladder-button");
+    drawButton.addEventListener("click", () => {
+      const selection = validateSelection();
+      if (selection.error) {
+        showError("draw-error", selection.error);
+        return;
+      }
+      clearError("draw-error");
+      if (state.drawSelectedIndices.length >= selection.count) return;
+      const remaining = Array.from({ length: selection.total }, (_, index) => index)
+        .filter((index) => !state.drawSelectedIndices.includes(index));
+      const winner = remaining[Math.floor(Math.random() * remaining.length)];
+      state.drawSelectedIndices.push(winner);
+      setResult(document.querySelector("#draw-result"), state.drawSelectedIndices);
+      updateControls();
+    });
+
+    function drawWheel() {
+      const canvas = document.querySelector("#wheel");
+      const stage = document.querySelector("#wheel-stage");
+      const total = getParticipantCount();
+      const available = total >= 1 && total <= 30
+        ? Array.from({ length: total }, (_, index) => index).filter((index) => !state.selectedIndices.includes(index))
+        : [];
+      const size = Math.max(1, Math.floor(stage.clientWidth));
+      if (size < 10) return;
+      const ratio = window.devicePixelRatio || 1;
+      canvas.width = size * ratio;
+      canvas.height = size * ratio;
+      canvas.style.width = `${size}px`;
+      canvas.style.height = `${size}px`;
+      canvas.hidden = available.length === 0;
+      stage.querySelector(".wheel-pointer").hidden = available.length === 0;
+      stage.querySelector(".wheel-center").hidden = available.length === 0;
+      let empty = stage.querySelector(".wheel-empty");
+      if (available.length === 0) {
+        if (!empty) {
+          empty = document.createElement("div");
+          empty.className = "wheel-empty";
+          empty.textContent = total >= 1 && total <= 30 && state.selectedIndices.length >= total
+            ? "모두 뽑혔어요!"
+            : "참가 인원을 1~30명으로 설정해 주세요.";
+          stage.append(empty);
+        }
+        return;
+      }
+      if (empty) empty.remove();
+      const context = canvas.getContext("2d");
+      if (!context) {
+        document.querySelector("#wheel-error").textContent = "이 브라우저에서는 룰렛을 표시할 수 없어요.";
+        return;
+      }
+      context.scale(ratio, ratio);
+      const center = size / 2;
+      const radius = center - 3;
+      const slice = (Math.PI * 2) / available.length;
+      available.forEach((participantIndex, index) => {
+        const start = -Math.PI / 2 + index * slice;
+        context.beginPath();
+        context.moveTo(center, center);
+        context.arc(center, center, radius, start, start + slice);
+        context.closePath();
+        context.fillStyle = colors[index % colors.length];
+        context.fill();
+        context.save();
+        context.translate(center, center);
+        context.rotate(start + slice / 2);
+        context.textAlign = "right";
+        context.textBaseline = "middle";
+        context.fillStyle = "#fff";
+        context.font = `800 ${Math.max(11, Math.min(17, 210 / available.length))}px "Galmuri11", "Galmuri9", monospace`;
+        context.fillText(`${participantIndex + 1}번`, radius - 16, 0, Math.max(40, radius * .62));
+        context.restore();
+      });
+    }
+
+    function renderWheelWinners() {
+      const results = document.querySelector("#wheel-result");
+      if (state.selectedIndices.length) setResult(results, state.selectedIndices);
+      else results.innerHTML = '<div class="result-placeholder">결과 대기</div>';
+    }
+
+    spinButton.addEventListener("click", () => {
+      const selection = validateSelection();
+      if (selection.error) {
+        showError("wheel-error", selection.error);
+        return;
+      }
+      if (state.selectedIndices.length >= selection.count) return;
+      clearError("wheel-error");
+      const available = Array.from({ length: selection.total }, (_, index) => index)
+        .filter((index) => !state.selectedIndices.includes(index));
+      const winner = available[Math.floor(Math.random() * available.length)];
+      const visibleIndex = available.indexOf(winner);
+      const slice = 360 / available.length;
+      const centerAngle = (visibleIndex + .5) * slice;
+      const currentAngle = ((state.rotation % 360) + 360) % 360;
+      const alignment = (360 - centerAngle - currentAngle + 360) % 360;
+      state.rotation += 360 * 6 + alignment;
+      state.spinning = true;
+      document.querySelector("#wheel-stage").classList.add("is-spinning");
+      updateControls();
+      document.querySelector("#wheel").style.transform = `rotate(${state.rotation}deg)`;
+      spinTimer = window.setTimeout(() => {
+        spinTimer = undefined;
+        state.selectedIndices.push(winner);
+        state.spinning = false;
+        document.querySelector("#wheel-stage").classList.remove("is-spinning");
+        renderWheelWinners();
+        drawWheel();
+        snapWheelToStart();
+        state.rotation = 0;
+        if (state.selectedIndices.length >= selection.count) {
+          document.querySelector("#wheel-result").setAttribute("aria-label", "룰렛 당첨 결과");
+        }
+        updateControls();
+      }, reducedMotion ? 0 : 4300);
+    });
+
+    function makeLadder(participantCount, winnerCount, manual) {
+      const participants = Array.from({ length: participantCount }, (_, index) => index);
+      const routeDuration = 1100;
+      const routeInterval = routeDuration + 180;
+      const width = Math.max(440, participantCount * 82);
+      const top = 74;
+      const bottom = 510;
+      const rows = 9;
+      const rowGap = (bottom - top) / (rows + 1);
+      const laneX = participants.map((_, index) => ((index + 1) * width) / (participantCount + 1));
+      const bridges = Array.from({ length: rows }, () => new Set());
+      for (let row = 0; row < rows; row++) {
+        const choices = shuffledIndices(Math.max(0, participantCount - 1));
+        for (const lane of choices) {
+          if (Math.random() < .38 && !bridges[row].has(lane - 1) && !bridges[row].has(lane + 1)) bridges[row].add(lane);
+        }
+      }
+      const destinations = shuffledIndices(participantCount);
+      const winningDestinations = new Set(shuffledIndices(participantCount).slice(0, winnerCount));
+      const svgParts = [`<svg class="ladder-svg" viewBox="0 0 ${width} 560" role="img" aria-label="참가 번호별 사다리 결과"><desc>각 번호의 경로가 사다리를 따라 내려가 무작위 결과에 도착합니다.</desc>`];
+      participants.forEach((participant, index) => {
+        svgParts.push(`<text class="ladder-label" id="ladder-label-${participant}" data-participant="${participant}" x="${laneX[index]}" y="28">${participant + 1}번</text>`);
+        svgParts.push(`<line class="ladder-line" style="animation-delay:${index * 35}ms" x1="${laneX[index]}" y1="${top}" x2="${laneX[index]}" y2="${bottom}"/>`);
+      });
+      bridges.forEach((rowBridges, row) => {
+        const y = top + rowGap * (row + 1);
+        rowBridges.forEach((lane) => svgParts.push(`<line class="ladder-rung" style="animation-delay:${row * 75}ms" x1="${laneX[lane]}" y1="${y}" x2="${laneX[lane + 1]}" y2="${y}"/>`));
+      });
+      const traces = participants.map((participant, startLane) => {
+        let lane = startLane;
+        let path = `M ${laneX[lane]} ${top}`;
+        for (let row = 0; row < rows; row++) {
+          const y = top + rowGap * (row + 1);
+          path += ` L ${laneX[lane]} ${y}`;
+          if (bridges[row].has(lane)) {
+            lane += 1;
+            path += ` L ${laneX[lane]} ${y}`;
+          } else if (bridges[row].has(lane - 1)) {
+            lane -= 1;
+            path += ` L ${laneX[lane]} ${y}`;
+          }
+        }
+        path += ` L ${laneX[lane]} ${bottom}`;
+        const rainbowPosition = participantCount > 1
+          ? (startLane / (participantCount - 1)) * (rainbowHues.length - 1)
+          : (rainbowHues.length - 1) / 2;
+        const lowerStop = Math.floor(rainbowPosition);
+        const upperStop = Math.min(lowerStop + 1, rainbowHues.length - 1);
+        const hue = rainbowHues[lowerStop]
+          + (rainbowHues[upperStop] - rainbowHues[lowerStop]) * (rainbowPosition - lowerStop);
+        const lightness = startLane % 2 === 0 ? 43 : 50;
+        return {
+          participant,
+          endLane: lane,
+          path,
+          color: `hsl(${hue.toFixed(1)} 84% ${lightness}%)`,
+          winning: winningDestinations.has(destinations[lane]),
+        };
+      });
+      traces.forEach((trace) => {
+        const delay = reducedMotion || manual ? 0 : trace.participant * routeInterval;
+        const routeClass = manual ? "ladder-route" : "ladder-route is-running";
+        svgParts.push(`<path class="${routeClass}" id="ladder-path-${trace.participant}" pathLength="100" style="--route-color:${trace.color};--route-delay:${delay}ms;--route-duration:${routeDuration}ms" d="${trace.path}"/>`);
+        if (!reducedMotion) {
+          const begin = manual ? "indefinite" : `${delay}ms`;
+          const runnerClass = manual ? "ladder-runner" : "ladder-runner is-running";
+          svgParts.push(`<circle class="${runnerClass}" id="ladder-runner-${trace.participant}" style="--route-color:${trace.color}" r="6"><animateMotion path="${trace.path}" dur="${routeDuration}ms" begin="${begin}" fill="freeze" rotate="auto"/></circle>`);
+        }
+      });
+      destinations.forEach((destination, destinationLane) => {
+        const winning = winningDestinations.has(destination);
+        const label = winning ? "당첨" : "꽝";
+        const cellWidth = Math.min(70, (width / (participantCount + 1)) * .82);
+        const cellClass = winning ? "ladder-cell is-winner" : "ladder-cell";
+        const destinationClass = winning ? "ladder-destination is-winner" : "ladder-destination";
+        svgParts.push(`<rect class="${cellClass}" id="ladder-cell-${destinationLane}" x="${laneX[destinationLane] - cellWidth / 2}" y="518" width="${cellWidth}" height="30" rx="9"/>`);
+        svgParts.push(`<text class="${destinationClass}" id="ladder-destination-${destinationLane}" x="${laneX[destinationLane]}" y="538">${label}</text>`);
+      });
+      svgParts.push("</svg>");
+      return {
+        markup: svgParts.join(""),
+        traces,
+        winningNumbers: traces.filter((trace) => trace.winning).map((trace) => trace.participant + 1),
+        routeDuration,
+        routeInterval,
+      };
+    }
+
+    function scheduleLadderTimer(callback, delay) {
+      const timer = window.setTimeout(() => {
+        const timerIndex = ladderTimers.indexOf(timer);
+        if (timerIndex !== -1) ladderTimers.splice(timerIndex, 1);
+        callback();
+      }, delay);
+      ladderTimers.push(timer);
+    }
+
+    function enableManualStarts(session) {
+      session.traces.forEach((trace) => {
+        const label = document.querySelector(`#ladder-label-${trace.participant}`);
+        label.classList.add("is-selectable");
+        label.setAttribute("role", "button");
+        label.setAttribute("tabindex", "0");
+        label.setAttribute("aria-label", `${trace.participant + 1}번 내려가기`);
+        label.addEventListener("click", () => descendManualRoute(session, trace.participant));
+        label.addEventListener("keydown", (event) => {
+          if (event.key !== "Enter" && event.key !== " ") return;
+          event.preventDefault();
+          descendManualRoute(session, trace.participant);
+        });
+      });
+    }
+
+    function finishLadderRoute(session, participant) {
+      if (ladderSession !== session || session.completed.has(participant)) return;
+      const trace = session.traces[participant];
+      session.completed.add(participant);
+      document.querySelector(`#ladder-cell-${trace.endLane}`).classList.add("is-arrived");
+      const startLabel = document.querySelector(`#ladder-label-${participant}`);
+      if (session.manual) {
+        startLabel.setAttribute("aria-label", `${participant + 1}번 ${trace.winning ? "당첨" : "꽝"}`);
+        startLabel.setAttribute("aria-disabled", "true");
+        startLabel.setAttribute("tabindex", "-1");
+      }
+      const heading = document.querySelector("#ladder-status");
+      heading.textContent = `${participant + 1}번 ${trace.winning ? "당첨!" : "꽝"}`;
+      animateLadderOutcome(trace);
+      if (session.completed.size === session.traces.length) {
+        heading.textContent = `당첨 번호: ${session.winningNumbers.map((number) => `${number}번`).join(", ")}`;
+        heading.classList.add("is-result");
+        state.ladderBusy = false;
+      } else if (session.manual) {
+        state.ladderBusy = false;
+      }
+      updateControls();
+    }
+
+    function descendManualRoute(session, participant) {
+      if (ladderSession !== session || state.ladderBusy || session.completed.has(participant)) return;
+      state.ladderBusy = true;
+      document.querySelector("#ladder-status").textContent = `${participant + 1}번이 내려가는 중...`;
+      const route = document.querySelector(`#ladder-path-${participant}`);
+      route.classList.add("is-running");
+      if (!reducedMotion) {
+        const runner = document.querySelector(`#ladder-runner-${participant}`);
+        runner.classList.add("is-running");
+        const motion = runner.querySelector("animateMotion");
+        if (typeof motion.beginElement === "function") motion.beginElement();
+      }
+      updateControls();
+      scheduleLadderTimer(
+        () => finishLadderRoute(session, participant),
+        reducedMotion ? 0 : session.routeDuration,
+      );
+    }
+
+    function startAutomaticLadder(session) {
+      state.ladderBusy = true;
+      updateControls();
+      session.traces.forEach((trace, index) => {
+        const startDelay = reducedMotion ? 0 : index * session.routeInterval;
+        if (index > 0 && !reducedMotion) {
+          scheduleLadderTimer(() => {
+            if (ladderSession === session) {
+              document.querySelector("#ladder-status").textContent = `${trace.participant + 1}번이 내려가는 중... (${index + 1}/${session.traces.length})`;
+            }
+          }, startDelay);
+        }
+        scheduleLadderTimer(
+          () => finishLadderRoute(session, trace.participant),
+          startDelay + (reducedMotion ? 0 : session.routeDuration),
+        );
+      });
+    }
+
+    ladderButton.addEventListener("click", () => {
+      if (state.ladderBusy) return;
+      const selection = validateSelection();
+      if (selection.error) {
+        showError("ladder-error", selection.error);
+        return;
+      }
+      clearError("ladder-error");
+      clearLadderSession();
+      const manual = ladderMode === "manual";
+      const ladder = makeLadder(selection.total, selection.count, manual);
+      const session = { ...ladder, manual, completed: new Set() };
+      ladderSession = session;
+      document.querySelector("#ladder-wrap").innerHTML = ladder.markup;
+      const result = document.querySelector("#ladder-result");
+      result.replaceChildren();
+      const heading = document.createElement("p");
+      heading.className = "ladder-note";
+      heading.id = "ladder-status";
+      heading.setAttribute("role", "status");
+      result.append(heading);
+      if (manual) {
+        heading.textContent = "내릴 번호를 선택하세요";
+        enableManualStarts(session);
+      } else {
+        heading.textContent = `1번이 내려가는 중... (1/${selection.total})`;
+        startAutomaticLadder(session);
+      }
+    });
+
+    document.querySelectorAll(".reset-button").forEach((button) => button.addEventListener("click", resetModeResults));
+    participantCountInput.addEventListener("input", () => {
+      resetModeResults();
+    });
+    winnerCountInput.addEventListener("input", () => {
+      resetModeResults();
+    });
+    window.addEventListener("resize", drawWheel, { passive: true });
+
+    updateControls();
+    drawWheel();
+  </script>
+</body>
+</html>
